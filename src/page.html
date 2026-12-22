@@ -228,7 +228,7 @@ button:disabled{cursor:not-allowed}
 .wins .s1::after{content:'↻';font-size:19px}.wins .s2::after{content:'✓';font-size:17px}
 .wins .cur{outline:3px solid #e8762c;outline-offset:1px}
 .foot{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;justify-content:space-between;margin-top:18px;padding-top:8px;border-top:1px solid #3b342a;color:#b9a988;font-size:16px}
-.foot .quiet{color:#b9a988}
+.foot .quiet{color:#b9a988}.foot a{display:inline-flex;align-items:center;min-height:44px;color:#b9a988;text-underline-offset:3px}
 .panel :focus-visible{outline-color:#f4e9cc}
 #five{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));gap:20px 28px;margin-top:14px}
 #five div{display:grid;gap:4px;align-content:start}#five h3 b{display:inline-block;min-width:34px;margin-right:8px;padding:3px 6px;border-radius:2px;background:var(--mod);color:#e6dabd;text-align:center}
@@ -241,7 +241,7 @@ button:disabled{cursor:not-allowed}
     <h2 id="jhead">All jobs</h2>
     <p>Green is solved alone. Amber is solved with help, and it comes back later with other wiring. Pick any job to put it on the bench.</p>
     <div id="wins"></div>
-    <div class="foot"><label class="tick"><input type="checkbox" id="hard"> Hard mode: NAND gates only</label><span id="kept"></span><button class="quiet" id="reset">Reset progress</button></div>
+    <div class="foot"><label class="tick"><input type="checkbox" id="hard"> Hard mode: NAND gates only</label><span id="kept"></span><a href="https://github.com/Cristikk/logic-bench" target="_blank" rel="noopener">About it and Windows app</a><button class="quiet" id="reset">Reset progress</button></div>
   </section>
   <section class="paper" aria-labelledby="chead">
     <h2 id="chead">From gate to contact</h2>

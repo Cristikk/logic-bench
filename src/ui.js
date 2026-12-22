@@ -546,7 +546,7 @@ function sound(d){ // never trust what was stored
 function start(d){
   const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
   st=sound(d&&(d.v||d.order)?d:null)||sound(read(KEY))||sound(read('logicbench.v1'))||blank();
-  S=st.cur;hard();where('Progress is saved in this browser.');
+  S=st.cur;hard();where(/Electron/.test(navigator.userAgent)?'Progress is saved on this PC.':'Progress is saved in this browser.');
   if(S){if(!st.q.length)refill();fresh()}else{refill();next()}
   new ResizeObserver(()=>{if(S&&!act)fit();if(!$('rungbox').hidden)drawContacts()}).observe(bw);
   online()}
