@@ -1,0 +1,47 @@
+{
+  "name": "logic-bench",
+  "productName": "Logic bench",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Practice game for control logic, with genset and panel jobs",
+  "author": "Outcast Engineering",
+  "homepage": "https://cristikk.github.io/logic-bench/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Cristikk/logic-bench.git"
+  },
+  "main": "app/main.js",
+  "scripts": {
+    "start": "electron .",
+    "check": "node test/check.js",
+    "test": "node test/app.js",
+    "pack": "electron-builder --win dir --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright": "1.66.1"
+  },
+  "build": {
+    "appId": "com.outcastengineering.logicbench",
+    "productName": "Logic bench",
+    "copyright": "Outcast Engineering",
+    "electronLanguages": [
+      "en-US"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "app"
+    },
+    "files": [
+      "index.html",
+      "app/main.js",
+      "app/icon.png",
+      "src/fonts/LICENSE-*.txt"
+    ],
+    "win": {
+      "target": "dir",
+      "icon": "app/icon.ico"
+    }
+  }
+}
