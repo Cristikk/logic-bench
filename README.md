@@ -34,7 +34,7 @@ I gave the brief: exercises like [Nandgame](https://nandgame.com), but shuffled 
 - `python3 build.py` puts `src/` together into `index.html` after a change.
 - `npm run check` checks the logic: every wiring has a solution that passes all rows, the ladder rung always agrees with the gates, and wrong circuits get caught.
 - `npm install`, then `npm start` opens the app from this folder, and `npm test` tries it out.
-- GitHub builds the installer when a version tag is pushed. It installs it on a Windows machine, solves a job, restarts the app and uninstalls it, and puts the download online only if all of that works.
+- GitHub builds the installer after every change. It installs it on a Windows machine, solves a job, restarts the app and uninstalls it. A new release only gets the download if all of that works.
 
 The fonts are Barlow and Bebas Neue, under the SIL Open Font License (see `src/fonts`).
 
