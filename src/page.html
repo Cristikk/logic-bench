@@ -15,7 +15,7 @@
 --paper:light-dark(#e6dabd,#1f1c18);--ink:light-dark(#17150f,#e6dabd);--mute:light-dark(#5c4836,#b9a988);--line:light-dark(#c3b38c,#3b342a);--soft:light-dark(#d8caa6,#2b2620);
 --case:#1b1915;--key:#d2c3a3;--key-ink:#17150f;
 --plate:#23201b;--hole:#3d362c;--mod:#0e0e0c;
---live:light-dark(#a34d18,#e8762c);--on-live:light-dark(#f6ecd4,#17120a);--one:light-dark(#854416,#e8762c);--dead:light-dark(#85755a,#8a7558);--go:#9a4f1f;
+--live:light-dark(#a34d18,#e8762c);--on-live:light-dark(#f6ecd4,#17120a);--one:light-dark(#854416,#e8762c);--glow:light-dark(#b5541e,#e8762c);--dead:light-dark(#85755a,#8a7558);--go:#9a4f1f;
 --ok:light-dark(#3f5a14,#a9c46c);--bad:light-dark(#a8102f,#ff7f8c);
 --big:'Bebas Neue','Barlow Semi Condensed',Impact,sans-serif;
 --tag:'Barlow Semi Condensed','Arial Narrow',sans-serif}
@@ -61,12 +61,15 @@ button:disabled{cursor:not-allowed}
 .L,.R{display:contents}.job{order:1}.rig{order:2}.rungbox{order:3}.sheet{order:4}
 @media(min-width:940px){.bench{grid-template-columns:330px minmax(0,1fr)}.L,.R{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}}
 @media(min-width:1480px){.bench{grid-template-columns:330px minmax(0,1fr) 330px}.L{display:contents}.job{order:0}.R{order:1}.sheet{order:2}}
+@media(min-width:1480px){.bench.timed{grid-template-columns:330px minmax(0,1fr)}.timed .L{display:grid}.timed .R{order:0}}
+.timed .sheet{order:3}.timed .rungbox{order:4}
 #say{margin:8px 0 16px;font-size:19px;line-height:1.42}
 #io{list-style:none;border-top:1px solid var(--line)}
 #io li{display:grid;grid-template-columns:86px minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
 #io button,#io [data-o]{display:flex;align-items:center;gap:6px;min-height:38px;padding:3px 8px;border:0;border-radius:5px;background:none;color:var(--mute);font:500 15px/1.1 Barlow,sans-serif;text-align:left}
 #io b{font-weight:700}#io .tag{font-weight:700}#io .o{border-top:2px solid var(--ink);border-bottom:0}
 #io button:hover{background:var(--soft)}
+#io .num{grid-template-columns:86px minmax(0,1fr) 78px}#io input{width:100%;height:38px;margin:0;accent-color:var(--live)}#io output{text-align:right;font-weight:600;font-size:16px;white-space:nowrap}
 #io .is{background:var(--soft);color:var(--ink);font-weight:600}
 #io .is.one{background:var(--live);color:var(--on-live)}
 #hints p{margin-top:12px;padding:10px 12px;border-radius:5px;background:var(--soft)}
@@ -95,13 +98,17 @@ button:disabled{cursor:not-allowed}
   #tt .want button:hover{border-color:var(--ink)}#tt .want .no{border-color:var(--bad);color:var(--bad);border-width:2.5px}
   #tt .good{color:var(--ok);font-weight:700}#tt tr.miss td{background:color-mix(in srgb,var(--bad) 13%,transparent)}#tt .miss .got{color:var(--bad);font-weight:700}
   #tt .got{white-space:nowrap;width:40px}
+  #trace{touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}#trace svg{display:block}#trace:focus-visible{outline-offset:4px}
+  .ts,.tg{fill:none;stroke-linejoin:round}.ts{stroke:var(--mute);stroke-width:2}.tg{stroke:var(--glow);stroke-width:3}.tw{fill:color-mix(in srgb,var(--ink) 20%,transparent)}.tb,.tx{stroke:var(--line);stroke-width:1.5;fill:none}.tf{fill:color-mix(in srgb,var(--bad) 26%,transparent)}
+  .tl{font:600 13px var(--tag);fill:var(--mute);text-anchor:end}.tl.to{fill:var(--ink);font-weight:700}.tv{font:600 12px Barlow,sans-serif;fill:var(--mute)}.tk{stroke:var(--mute);stroke-width:1.5;fill:none}.tn{font:500 12px Barlow,sans-serif;fill:var(--mute);text-anchor:middle}.tc{stroke:var(--ink);stroke-width:2}.td{fill:var(--ink)}
   .sheet .row{margin-top:12px;gap:4px 16px;align-items:center}
   @media(pointer:coarse){#tt td{height:42px}#tt .k button,#tt .want button{height:38px}#tt .want button{width:42px}#io button,#io [data-o]{min-height:44px}}
   </style>
   <section class="paper sheet" aria-labelledby="shead">
     <h3 id="shead"></h3>
     <p id="plan"></p>
-    <div class="scroll"><table id="tt"></table></div>
+    <div class="scroll" id="ttbox"><table id="tt"></table></div>
+    <div id="trace" role="slider" tabindex="0" aria-label="Moment of the test run" aria-valuemin="0" hidden></div>
     <div class="row" id="pbtns"><button class="btn" id="check">Check mine</button><button class="quiet" id="fill">Fill it in for me</button></div>
   </section>
 </div>
@@ -111,7 +118,7 @@ button:disabled{cursor:not-allowed}
   .rig{--paper:#e6dabd;--ink:#17150f;--mute:#5c4836;--line:#b5a47f;--soft:#d8caa6;--live:#e8762c;--on-live:#17120a;--dead:#8a7558;--bad:#ff5a6e;--tick:linear-gradient(#7d6a52,#7d6a52) no-repeat;
     display:flex;flex-direction:column;gap:10px;background:var(--case);color:#e6dabd;border:1px solid #3b342a;border-radius:4px;padding:12px}
   .bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
-  .keys{display:flex;gap:7px;flex:1 1 380px;max-width:540px}
+  .keys{display:grid;gap:7px;flex:1 1 380px;max-width:540px}.kr{display:flex;gap:7px}#blocks button{height:50px;font-size:13px;padding-bottom:3px;background:#b9a988}#blocks b{font-size:17px}.timed .keys{max-width:760px}.timed .keys button{height:50px}
   .keys button{flex:1 1 0;display:grid;justify-items:center;align-content:center;gap:3px;height:58px;padding:0 0 4px;border:0;border-radius:3px;background:var(--key);color:var(--key-ink);box-shadow:inset 0 -4px 0 rgb(0 0 0/.2);font-size:14px;touch-action:none;user-select:none;-webkit-user-select:none}
   .keys button:active{box-shadow:none;transform:translateY(2px)}.keys button:disabled{opacity:.28}
   .keys b{font:700 21px/1 Barlow,sans-serif}
@@ -135,6 +142,9 @@ button:disabled{cursor:not-allowed}
   .mod{fill:var(--mod);stroke:#7d6a52;stroke-width:1.5}.gate.sel .mod,.gate:focus-visible .mod{stroke:#f4e9cc;stroke-width:4}.gate.flag .mod{stroke:var(--bad);stroke-width:5}
   .sym{font:700 23px Barlow,sans-serif;fill:#e6dabd;text-anchor:middle}.nm{font:600 13px Barlow,sans-serif;fill:#b9a988;text-anchor:middle}
   .num{display:none;font:600 13px Barlow,sans-serif;fill:#e9c46a}.numbers .num{display:block}
+  .bt{font:700 17px Barlow,sans-serif;fill:#e6dabd;text-anchor:middle}.bn{font:500 13px Barlow,sans-serif;fill:#d2c3a3;text-anchor:middle}.pn{font:600 11px Barlow,sans-serif;fill:#b9a988}.pg{fill:var(--live)}.gate.lit .bt{fill:#ffa25e}
+  .ana{cursor:ew-resize;touch-action:none}.tr{stroke:#a8997c;stroke-width:4;stroke-linecap:round}.tv1{stroke:#854416;stroke-width:4;stroke-linecap:round}.kn{fill:#f6ecd4;stroke:#5c4836;stroke-width:2.5}
+  .wi.an{stroke:#d2c3a3;stroke-width:3.5}.pin.an circle.p{fill:#d2c3a3!important;stroke:#d2c3a3!important}.pin.an text{fill:#17150f}
   .stub{stroke:#7d6a52;stroke-width:3}.bub{fill:var(--plate);stroke:#d2c3a3;stroke-width:3}
   .pin{cursor:crosshair}
   .pin circle.p{fill:var(--plate);stroke:var(--dead);stroke-width:2.5;stroke-dasharray:3 3}.pin.v circle.p{fill:var(--mod);stroke:#b9a988;stroke-dasharray:none}
@@ -158,8 +168,10 @@ button:disabled{cursor:not-allowed}
   #start b{color:#e6dabd;font-size:19px}
   .pop{position:absolute;z-index:3;display:flex;gap:2px;padding:4px;border-radius:3px;border:1px solid #7d6a52;background:#0e0e0c;box-shadow:0 6px 18px rgb(0 0 0/.35)}
   .pop button{min-width:42px;height:44px;padding:0 6px;border:0;border-radius:6px;background:none;color:#e6dabd;font-size:15px}
+  .pop.wide{flex-wrap:wrap;width:min(272px,calc(100% - 8px));padding:6px}.nums{display:grid;gap:4px;flex:1 1 100%}.nums label{display:grid;grid-template-columns:34px 44px minmax(0,1fr) 44px 30px;gap:4px;align-items:center;color:#b9a988;font-size:14px}.nums i{font-style:normal}.nums button{border:1px solid #7d6a52;font-size:20px;touch-action:manipulation}.nums input{width:100%;height:44px;padding:0 4px;text-align:center;border:1px solid #7d6a52;border-radius:3px;background:#23201b;color:#f4e9cc;font:600 18px Barlow,sans-serif;appearance:textfield;-moz-appearance:textfield}.nums input::-webkit-inner-spin-button{display:none}
   .pop button:hover{background:#3b342a}.pop .now{background:#d2c3a3;color:#17150f}
-  @media(min-width:701px){.done .board{height:clamp(300px,calc(100dvh - 548px),470px)}}
+  .timed .board{height:clamp(470px,calc(100dvh - 350px),700px)}
+  @media(min-width:701px){.bench:not(.timed).done .board{height:clamp(300px,calc(100dvh - 548px),470px)}}
   .strip{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;min-height:48px;padding:0 4px}
   #msg{flex:1 1 260px;font-size:17px;line-height:1.35}
   #msg.bad{color:#ffa9ae;font-weight:600}#msg.ok{color:#b5d077;font-weight:600}
@@ -170,9 +182,10 @@ button:disabled{cursor:not-allowed}
   #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px;padding-bottom:10px}
   #list div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-radius:6px;background:#2b2620}
   #list b{flex:1 1 100%;font-size:15px}#list select{flex:1 1 110px;height:44px;padding:0 6px;border:1px solid #7d6a52;border-radius:5px;background:#14120f;color:#e6dabd;font:500 16px Barlow,sans-serif}
+  .pv{display:flex;align-items:center;gap:6px;flex:1 1 90px;font-size:15px}.pv input{width:100%;min-width:60px;height:44px;padding:0 6px;border:1px solid #7d6a52;border-radius:3px;background:#14120f;color:#e6dabd;font:500 16px Barlow,sans-serif}
   .ghost{position:fixed;z-index:9;width:76px;height:56px;margin:-28px 0 0 -38px;display:grid;place-items:center;align-content:center;border-radius:2px;border:1.5px solid #7d6a52;background:var(--mod);color:#e6dabd;font:700 22px/1 Barlow,sans-serif;pointer-events:none;opacity:.92}
-  @media(max-width:700px){
-    .rig{margin-inline:-20px;border-radius:0;border-inline:0;padding:10px 8px 12px}.bar{display:contents}.keys{flex:none;max-width:none;order:0}.board{order:1;height:clamp(520px,74dvh,640px);border-radius:6px}.strip{order:2;padding:0 6px}.tools{order:3;justify-content:space-between;padding:0 4px}.rig details{order:4}
+  @media(max-width:700px){#blocks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+    .rig{margin-inline:-20px;border-radius:0;border-inline:0;padding:10px 8px 12px}.bar{display:contents}.keys,.timed .keys{flex:none;max-width:none;order:0}.board{order:1;height:clamp(520px,74dvh,640px);border-radius:6px}.strip{order:2;padding:0 6px}.tools{order:3;justify-content:space-between;padding:0 4px}.rig details{order:4}
     #start{padding:0 14%}.acts,.acts .btn{flex:1 1 auto}}
   @media(max-width:560px){.bench,.lower{padding-inline:16px!important}.rig{margin-inline:-16px}.paper{padding:16px}}
   </style>
@@ -188,7 +201,7 @@ button:disabled{cursor:not-allowed}
     </div>
     <div class="strip">
       <div id="msg" role="status"></div>
-      <div class="acts"><button class="btn" id="back">Back to the last job</button><button class="btn" id="prev" title="Previous wrong row" aria-label="Previous wrong row">◀</button><button class="btn" id="foll" title="Next wrong row" aria-label="Next wrong row">▶</button><button class="btn" id="power" title="Forget everything and start from power on">Power off and on</button><button class="btn go" id="test"></button><button class="btn go" id="next">Next job</button></div>
+      <div class="acts"><button class="btn" id="back">Back to the last job</button><button class="btn" id="prev" title="Previous wrong row" aria-label="Previous wrong row">◀</button><button class="btn" id="foll" title="Next wrong row" aria-label="Next wrong row">▶</button><button class="btn" id="speed" title="How fast the clock runs"></button><button class="btn" id="power" title="Forget everything and start from power on">Power off and on</button><button class="btn go" id="test"></button><button class="btn go" id="next">Next job</button></div>
     </div>
     <details id="wl"><summary>Wiring list</summary><div id="list"></div></details>
   </section>
@@ -200,6 +213,7 @@ button:disabled{cursor:not-allowed}
   .rc{stroke:var(--ink);stroke-width:4;fill:none;stroke-linecap:round}.rf{fill:var(--live);opacity:0}.rf.on{opacity:.28}.rt{font:700 15px var(--tag);fill:var(--ink);text-anchor:middle}
   .rco{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}.rcf{fill:var(--live);opacity:0}.rcf.on{opacity:1}
   @media(min-width:940px){#next2{display:none}}
+  .st{margin:0 0 10px;padding:14px 16px;overflow-x:auto;border-radius:3px;background:#14120f;color:#e6dabd;font:500 14px/1.55 Consolas,Menlo,'DejaVu Sans Mono',monospace;tab-size:2}
   .cap{color:var(--mute);font-size:16px}#rnote{font-size:16px;line-height:1.45}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
   </style>
   <section class="paper rungbox" id="rungbox" aria-labelledby="rhead" hidden>
@@ -232,6 +246,7 @@ button:disabled{cursor:not-allowed}
 .panel :focus-visible{outline-color:#f4e9cc}
 #five{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));gap:20px 28px;margin-top:14px}
 #five div{display:grid;gap:4px;align-content:start}#five h3 b{display:inline-block;min-width:34px;margin-right:8px;padding:3px 6px;border-radius:2px;background:var(--mod);color:#e6dabd;text-align:center}
+#bhead{margin-top:34px}#eight{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));gap:24px 28px;margin-top:14px}#eight div{display:grid;gap:6px;align-content:start}#eight h3 b{display:inline-block;padding:3px 8px;border-radius:2px;background:var(--mod);color:#e6dabd}#eight svg{display:block}#eight .tl{font-size:12px}
 #five svg{display:block;margin:6px 0 2px}#five .rf{opacity:0}#five .rl{stroke:var(--ink)}
 .keysline{color:var(--mute);margin-top:18px!important;font-size:16px}@media(pointer:coarse){.keysline{display:none}}
 @media(max-width:560px){.panel{margin-inline:-16px;border-radius:0;border-inline:0;padding:18px 16px}.wins{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -239,13 +254,15 @@ button:disabled{cursor:not-allowed}
 <div class="lower">
   <section class="panel" aria-labelledby="jhead">
     <h2 id="jhead">All jobs</h2>
-    <p>Green is solved alone. Amber is solved with help, and it comes back later with other wiring. Pick any job to put it on the bench.</p>
+    <p>✓ is solved alone. ↻ is solved with help, and it comes back later with other wiring and other numbers. Pick any job to put it on the bench.</p>
     <div id="wins"></div>
     <div class="foot"><label class="tick"><input type="checkbox" id="hard"> Hard mode: NAND gates only</label><span id="kept"></span><a href="https://github.com/Cristikk/logic-bench" target="_blank" rel="noopener">About it and Windows app</a><button class="quiet" id="reset">Reset progress</button></div>
   </section>
   <section class="paper" aria-labelledby="chead">
     <h2 id="chead">From gate to contact</h2>
     <div id="five"></div>
+    <h2 id="bhead">What the blocks do</h2>
+    <div id="eight"></div>
     <p class="keysline">On a keyboard: 1 to 5 add a gate, T runs the test, Delete removes what is selected, Ctrl+Z undoes it.</p>
   </section>
 </div>
@@ -255,6 +272,8 @@ button:disabled{cursor:not-allowed}
 /*JOBS*/
 /*REFS*/
 /*CORE*/
+/*BLOCKS*/
+/*UI2*/
 /*UI*/
 }
 </script>

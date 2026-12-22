@@ -12,11 +12,11 @@ const OPS={
 const src=(c,n,p=0)=>{const w=c.w.find(w=>w.t===n&&w.p===p);return w?w.f:null};
 const gateOf=(c,id)=>c.g.find(g=>g.id===id);
 const isIn=s=>s!=null&&s[0]==='i';
-function scanOrder(c){ // sources first, the gate at the output last, like a PLC scan
+function scanOrder(c,outs=1){ // sources first, the gate at the output last, like a PLC scan
   const seen=new Set,list=[];
   const walk=id=>{const g=gateOf(c,id);if(!g||seen.has(id))return;seen.add(id);
     for(let p=0;p<OPS[g.t].n;p++){const s=src(c,id,p);if(s&&!isIn(s))walk(s)}list.push(g)};
-  const o=src(c,'out');if(o&&!isIn(o))walk(o);
+  for(let k=0;k<outs;k++){const o=src(c,k?'out'+k:'out');if(o&&!isIn(o))walk(o)}
   c.g.forEach(g=>walk(g.id));
   return list;
 }
@@ -29,16 +29,16 @@ function settle(c,bits,mem){ // scan until nothing changes; mem holds the gate s
       if(x!==v[g.id]){v[g.id]=x;moved=true}}}
   return{v,out:val(src(c,'out')),hunting:moved,val};
 }
-function inspect(c){ // what really reaches the output, empty pins on the way, and signals that run in a circle
-  const used=new Set,open=[],loop=new Set,path=[];
+function inspect(c,outs=1){ // what really reaches the output, empty pins on the way, and signals that run in a circle
+  const used=new Set,open=[],loop=new Set,path=[],bare=[];
   const walk=id=>{
     if(path.includes(id)){path.slice(path.indexOf(id)).forEach(x=>loop.add(x));return}
     if(used.has(id))return;used.add(id);path.push(id);
     const g=gateOf(c,id);
     for(let p=0;p<OPS[g.t].n;p++){const s=src(c,id,p);if(s==null)open.push(id+':'+p);else if(!isIn(s))walk(s)}
     path.pop()};
-  const o=src(c,'out');if(o&&!isIn(o))walk(o);
-  return{wired:o!=null,used,open,loop};
+  for(let k=0;k<outs;k++){const o=src(c,k?'out'+k:'out');if(o==null)bare.push(k);else if(!isIn(o))walk(o)}
+  return{wired:!bare.length,bare,used,open,loop};
 }
 /* wiring variants: bit i of flip set = signal i uses its other tag, 1 and 0 swap meaning */
 const jobOf=id=>JOBS.find(j=>j.id===id);
