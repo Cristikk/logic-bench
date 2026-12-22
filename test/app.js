@@ -27,6 +27,18 @@ async function open() {
   await page.click('#test');
   await page.waitForFunction(() => /pass/.test(document.getElementById('msg').textContent), null, { timeout: 15000 });
   ok(await page.isVisible('#rungbox svg'), await page.innerText('#name') + ': ' + await page.innerText('#msg'));
+  // a job with blocks: the clock runs, the test passes and the code can be copied
+  await page.click('[data-job=lopdelay]');
+  for (let i = 0; i < 4; i++) await page.click('#hint');
+  await page.click('[data-s="0"]');
+  await page.waitForFunction(() => /[1-9]\.\d \/ \d+/.test(document.getElementById('b').textContent), null, { timeout: 15000 }).then(() => ok(true, 'the timer counts by itself'), () => ok(false, 'the timer does not count'));
+  await page.click('#test');
+  await page.waitForFunction(() => /pass/.test(document.getElementById('msg').textContent), null, { timeout: 20000 });
+  ok(await page.isVisible('#trace svg'), await page.innerText('#name') + ': ' + await page.innerText('#msg'));
+  await page.click('#copy');
+  await page.waitForTimeout(300);
+  const copied = await app.evaluate(({ clipboard }) => clipboard.readText());
+  ok(/^VAR/.test(copied) && /TON_1\(IN := /.test(copied), 'the CODESYS code is on the clipboard');
   await page.click('[data-job=lamp]');
   await page.click('#keys [data-t=AND]');
   await page.keyboard.press('Control+z');
@@ -38,7 +50,7 @@ async function open() {
   await app.close();
 
   ({ app, page, errors, outside } = await open());
-  ok(/1 with help/.test(await page.innerText('#tally')), 'after a restart: ' + await page.innerText('#tally'));
+  ok(/2 with help/.test(await page.innerText('#tally')), 'after a restart: ' + await page.innerText('#tally'));
   ok(!errors.length && !outside.length, 'second start is clean too');
   await app.close();
   fs.rmSync(data, { recursive: true, force: true });

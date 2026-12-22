@@ -1,5 +1,5 @@
 # Builds the Windows installer after every change and tries it on a real Windows machine.
-# When a release is published, the installer is added to it, but only after it passed that test.
+# When a release is published, it gets the installer that passed this test for the same commit.
 name: Windows app
 on:
   push:
@@ -11,7 +11,30 @@ permissions:
   contents: read
 
 jobs:
+  # Takes a minute. If there is no tested installer yet, the other jobs build and test one first.
+  already-tested:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    outputs:
+      added: ${{ steps.add.outputs.added }}
+    steps:
+      - id: add
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          run=$(gh run list --workflow windows-app.yml --event push --commit "$GITHUB_SHA" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$run" ] && gh run download "$run" --name setup --dir setup; then
+            gh release upload "$GITHUB_REF_NAME" setup/Logic-bench-Setup.exe --clobber
+            echo "added=yes" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: already-tested
+    if: ${{ !cancelled() && needs.already-tested.outputs.added != 'yes' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -32,6 +55,7 @@ jobs:
 
   try-it-on-windows:
     needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -55,10 +79,23 @@ jobs:
           Start-Process "$dir\Uninstall.exe" -ArgumentList '/S' -Wait
           foreach ($i in 1..30) { if (!(Test-Path $dir)) { break }; Start-Sleep 1 }
           if (Test-Path $dir) { throw 'files left behind after uninstalling' }
+      - name: Install it over the last release, the progress has to stay
+        if: github.event_name != 'release'
+        shell: pwsh
+        run: |
+          try { Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/latest/download/Logic-bench-Setup.exe" -OutFile last.exe }
+          catch { 'There is no older installer to update from.'; exit 0 }
+          $exe = "$env:LOCALAPPDATA\Programs\Logic bench\Logic bench.exe"
+          Start-Process .\last.exe -ArgumentList '/S' -Wait
+          node test/update.js $exe solve
+          if ($LASTEXITCODE) { throw 'the last release did not run' }
+          Start-Process setup\Logic-bench-Setup.exe -ArgumentList '/S' -Wait
+          node test/update.js $exe look
+          if ($LASTEXITCODE) { throw 'the progress is gone after the update' }
 
   add-to-release:
-    if: github.event_name == 'release'
     needs: try-it-on-windows
+    if: ${{ !cancelled() && github.event_name == 'release' && needs.try-it-on-windows.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

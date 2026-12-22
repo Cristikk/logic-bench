@@ -1,7 +1,7 @@
 {
   "name": "logic-bench",
   "productName": "Logic bench",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Practice game for control logic, with genset and panel jobs",
   "author": "Outcast Engineering",
@@ -13,7 +13,7 @@
   "main": "app/main.js",
   "scripts": {
     "start": "electron .",
-    "check": "node test/check.js",
+    "check": "node test/check.js && node test/check2.js",
     "test": "node test/app.js",
     "pack": "electron-builder --win dir --x64 --publish never"
   },

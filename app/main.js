@@ -57,7 +57,7 @@ else {
     Menu.setApplicationMenu(null); // so Ctrl+Z reaches the plate
     session.defaultSession.setSpellCheckerEnabled(false); // or it fetches a dictionary at every first start
     session.defaultSession.setSpellCheckerLanguages([]);
-    session.defaultSession.setPermissionRequestHandler((w, p, answer) => answer(false));
+    session.defaultSession.setPermissionRequestHandler((w, p, answer) => answer(p === 'clipboard-sanitized-write')); // only for Copy the code
     openWindow();
   });
   app.on('window-all-closed', () => app.quit());
